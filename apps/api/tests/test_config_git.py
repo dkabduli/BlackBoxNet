@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app.services.config_git import ConfigGitService
@@ -35,3 +36,21 @@ def test_seed_from_package_configs_only_when_empty(tmp_path: Path) -> None:
     git_svc2 = ConfigGitService(str(tmp_path))
     seeded_again = git_svc2.seed_from_package_configs(str(package_configs))
     assert seeded_again is False
+
+
+def test_replay_after_cleanup_does_not_read_previous_run(tmp_path: Path) -> None:
+    git_svc = ConfigGitService(str(tmp_path))
+    now = datetime.now(timezone.utc)
+
+    def collect(scenario: str, step: str, config: str) -> str:
+        git_svc.write_config(scenario, "router-1", config, now, step_label=step)
+        return git_svc.commit_changes(scenario, now, ["router-1"])
+
+    collect("other-lab", "T1", "other config")
+    collect("lab", "T1", "working config")
+    collect("lab", "T3", "broken config")
+    git_svc.cleanup_scenario("lab")
+    commit = collect("lab", "T1", "working config")
+
+    assert git_svc.get_config_at_commit("lab", "router-1", commit) == "working config"
+    assert git_svc.get_config_at_commit("other-lab", "router-1", commit) == "other config"

@@ -81,6 +81,11 @@ class ConfigGitService:
             pass
         return None
 
+    def _stage_all(self) -> None:
+        """Stage deletions too. index.add() skips them, which leaves old configs in later commits."""
+        self._repo.git.add(A=True)
+        self._repo.index.update()
+
     def get_latest_commit_hash(self) -> str:
         return self._repo.head.commit.hexsha
 
@@ -97,7 +102,7 @@ class ConfigGitService:
             else:
                 os.remove(item_path)
 
-        self._repo.index.add("*")
+        self._stage_all()
         try:
             self._repo.index.commit("Reset: cleared all configs")
         except Exception:
@@ -134,7 +139,7 @@ class ConfigGitService:
         if os.path.isdir(scenario_path):
             shutil.rmtree(scenario_path)
 
-        self._repo.index.add("*")
+        self._stage_all()
         try:
             self._repo.index.commit(f"Reset: cleared scenario {scenario_id}")
         except Exception:
