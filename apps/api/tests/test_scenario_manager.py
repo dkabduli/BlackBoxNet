@@ -1,7 +1,9 @@
+import re
 import os
 from pathlib import Path
 
 from app.core.scenario_manager import ScenarioManager
+from app.models.device import Device
 
 
 def test_scenario_manager_loads_all_twelve_scenarios() -> None:
@@ -26,3 +28,14 @@ def test_scenario_manager_loads_all_twelve_scenarios() -> None:
     assert any(s["vendor_group"] == "juniper" for s in scenarios)
     assert any(s["vendor_group"] == "nokia" for s in scenarios)
 
+
+def test_every_device_role_is_accepted_by_the_database() -> None:
+    constraint = next(c for c in Device.__table__.constraints if c.name == "valid_role")
+    allowed = set(re.findall(r"'([^']+)'", str(constraint.sqltext)))
+    manager = ScenarioManager(str(Path(__file__).resolve().parents[3] / "packages/mock-scenarios"))
+    manager.load_all()
+
+    for scenario in manager.list_scenarios():
+        engine = manager.get_engine(scenario["id"])
+        for device in engine.get_all_devices_state(0):
+            assert device.role in allowed, f"{scenario['id']}: {device.hostname} has role {device.role}"
