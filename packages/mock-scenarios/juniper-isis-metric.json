@@ -108,7 +108,7 @@
       "device_id": "pe-1",
       "hostname": "pe-1",
       "vendor": "junos",
-      "role": "pe-router",
+      "role": "edge-router",
       "management_ip": "10.20.0.2",
       "states": [
         {

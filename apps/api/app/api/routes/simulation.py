@@ -48,17 +48,19 @@ async def _reset_scenario_data(
         await db.execute(
             delete(IncidentEvent).where(IncidentEvent.incident_id.in_(incident_ids))
         )
-        await db.execute(delete(Incident).where(Incident.scenario_id == scenario_id))
-        await db.execute(delete(Event).where(Event.scenario_id == scenario_id))
-        await db.execute(delete(ConfigDiff).where(ConfigDiff.scenario_id == scenario_id))
-        await db.execute(delete(ConfigVersion).where(ConfigVersion.scenario_id == scenario_id))
-        await db.execute(delete(InterfaceSnapshot).where(
-            InterfaceSnapshot.snapshot_id.in_(
-                select(Snapshot.id).where(Snapshot.scenario_id == scenario_id)
-            )
-        ))
-        await db.execute(delete(Snapshot).where(Snapshot.scenario_id == scenario_id))
-        await db.execute(delete(Device).where(Device.scenario_id == scenario_id))
+
+    # Clear these even without an incident, or a half-finished run leaks into the next one.
+    await db.execute(delete(Incident).where(Incident.scenario_id == scenario_id))
+    await db.execute(delete(Event).where(Event.scenario_id == scenario_id))
+    await db.execute(delete(ConfigDiff).where(ConfigDiff.scenario_id == scenario_id))
+    await db.execute(delete(ConfigVersion).where(ConfigVersion.scenario_id == scenario_id))
+    await db.execute(delete(InterfaceSnapshot).where(
+        InterfaceSnapshot.snapshot_id.in_(
+            select(Snapshot.id).where(Snapshot.scenario_id == scenario_id)
+        )
+    ))
+    await db.execute(delete(Snapshot).where(Snapshot.scenario_id == scenario_id))
+    await db.execute(delete(Device).where(Device.scenario_id == scenario_id))
 
     await db.commit()
     config_git.cleanup_scenario(scenario_id)
