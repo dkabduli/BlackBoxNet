@@ -47,7 +47,7 @@ def test_collector_uses_real_device_override_and_redacts_config() -> None:
         scenario_device_id="edge-router-1",
         config_text="username admin secret supersecret\nhostname edge-router-1\n",
     )
-    collector = CollectorService(FakeScenario(), None, None, fetcher)  # type: ignore[arg-type]
+    collector = CollectorService(FakeScenario(), "acl-regression", None, None, fetcher)  # type: ignore[arg-type]
 
     config_text, config_source, metadata = collector._get_config_for_device(make_device_state("edge-router-1"))
 
@@ -63,7 +63,7 @@ def test_collector_keeps_simulated_config_for_other_devices() -> None:
         scenario_device_id="edge-router-1",
         config_text="hostname real-device\n",
     )
-    collector = CollectorService(FakeScenario(), None, None, fetcher)  # type: ignore[arg-type]
+    collector = CollectorService(FakeScenario(), "acl-regression", None, None, fetcher)  # type: ignore[arg-type]
 
     config_text, config_source, metadata = collector._get_config_for_device(make_device_state("dist-switch-1"))
 

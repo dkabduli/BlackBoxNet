@@ -19,7 +19,7 @@ def test_cleanup_scenario_leaves_other_scenarios(tmp_path: Path) -> None:
     git_svc.cleanup_scenario("scenario-a")
 
     assert not (configs / "scenario-a").exists()
-    assert (configs / "scenario-b" / "T1.txt").read_text(encoding="utf-8") == "config b"
+    assert (scenario_b / "T1.txt").read_text(encoding="utf-8") == "config b"
 
 
 def test_seed_from_package_configs_only_when_empty(tmp_path: Path) -> None:
